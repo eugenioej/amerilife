@@ -37,7 +37,7 @@ export function KnowledgeAssistantQuestions() {
 
   return (
     <section className="bg-white py-20 md:py-24 lg:py-28">
-      <div className="mx-auto w-full max-w-[1920px] px-6 md:px-10 lg:px-12">
+      <div className="mx-auto w-full max-w-[1600px] px-6 md:px-10 lg:px-12">
 
         <div className="grid items-center gap-10 md:grid-cols-[300px_1fr] lg:gap-16">
 

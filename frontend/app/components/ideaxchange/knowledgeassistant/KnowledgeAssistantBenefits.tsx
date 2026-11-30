@@ -44,7 +44,7 @@ export function KnowledgeAssistantBenefits() {
         backgroundImage: `url("${ASSET_BASE}KA-Gradient.jpg")`,
       }}
     >
-      <div className="mx-auto w-full max-w-[1920px] px-6 md:px-10 lg:px-12">
+      <div className="mx-auto w-full max-w-[1600px] px-6 md:px-10 lg:px-12">
 
         {/* Heading */}
         <h2 className="mb-14 text-center text-3xl font-semibold text-[#8ff6f9] md:text-4xl lg:text-5xl">

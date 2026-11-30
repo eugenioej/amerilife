@@ -48,7 +48,7 @@ export function KnowledgeAssistantReviews() {
   return (
     <section className="relative overflow-hidden bg-white pt-20 pb-40 md:pb-60 lg:pb-80 lg:pt-40">
 
-      <div className="mx-auto w-full max-w-[1920px] px-6 md:px-10 lg:px-12">
+      <div className="mx-auto w-full max-w-[1600px] px-6 md:px-10 lg:px-12">
 
         <div className="flex items-center justify-center gap-6 md:gap-10">
 

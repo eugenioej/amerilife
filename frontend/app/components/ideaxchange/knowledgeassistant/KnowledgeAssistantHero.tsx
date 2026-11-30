@@ -11,7 +11,7 @@ export function KnowledgeAssistantHero() {
         backgroundImage: `url("${ASSET_BASE}KA-Hero-bg.jpg")`,
       }}
     >
-      <div className="mx-auto w-full max-w-[1920px] px-6 py-24 md:px-10 md:py-32 lg:px-12 lg:py-40">
+      <div className="mx-auto w-full max-w-[1600px] px-6 py-24 md:px-10 md:py-32 lg:px-12 lg:py-40">
 
         <div className="grid items-center gap-8 lg:grid-cols-[3fr_2fr] lg:gap-12">
 

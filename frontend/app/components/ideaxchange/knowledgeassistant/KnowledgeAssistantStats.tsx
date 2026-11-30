@@ -201,7 +201,7 @@ function StatsTableRow({
 export function KnowledgeAssistantStats() {
   return (
     <section className="bg-white py-24 md:py-32 lg:py-40">
-      <div className="mx-auto w-full max-w-[1920px] px-6 md:px-10 lg:px-12">
+      <div className="mx-auto w-full max-w-[1600px] px-6 md:px-10 lg:px-12">
 
         <h2 className="mb-14 text-center text-3xl font-semibold text-[#103e52] md:text-4xl lg:text-5xl">
           Knowledge Assistant by the Numbers
