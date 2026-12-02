@@ -25,32 +25,15 @@ export function ResourcesIntro() {
         </p>
       </div>
 
-      {/* Right column: video placeholder */}
+      {/* Right column: Vimeo video */}
       <div className="relative aspect-video w-full overflow-hidden rounded-md bg-[#102735]">
-
-        <div className="absolute inset-0 bg-black/30" />
-
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-white text-white">
-
-            <svg
-              width="28"
-              height="28"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="ml-1"
-              aria-hidden="true"
-            >
-              <polygon points="5 3 19 12 5 21 5 3" />
-            </svg>
-
-          </div>
-        </div>
-
+        <iframe
+          src="https://player.vimeo.com/video/1248093260"
+          title="ideaXchange Resources Video"
+          className="absolute inset-0 h-full w-full"
+          allow="autoplay; fullscreen; picture-in-picture"
+          allowFullScreen
+        />
       </div>
 
     </section>
