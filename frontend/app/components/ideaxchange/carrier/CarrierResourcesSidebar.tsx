@@ -1,15 +1,16 @@
-import Image from "next/image";
-import { Link2 } from "lucide-react";
-import { Link } from "@/app/components/ui/Link";
+import {
+  Link2,
+  Download,
+  Mail,
+  Megaphone,
+  Shield,
+  DollarSign,
+  Settings,
+  Users,
+} from "lucide-react";
 import type { IdeaxchangeCarrierResource } from "@/lib/ideaxchange-carrier-queries";
 import type { IdeaxchangeListItem } from "@/lib/ideaxchange-queries";
 import { IdeaxchangeSidebarAdSlot } from "@/app/components/ideaxchange/shared/IdeaxchangeSidebarAdSlot";
-import { ideaxchangeFeaturedImageSrc } from "@/app/components/ideaxchange/shared/ideaxchange-card-types";
-import {
-  formatMonthYear,
-  ideaxchangeArticleHref,
-  INSIGHT_IMG_QUALITY,
-} from "@/app/components/ideaxchange/magazine/ideaxchange-utils";
 import type { IdeaxchangeAdSlot } from "@/lib/queries";
 import { rewriteUploadsUrl } from "@/lib/wp-media";
 
@@ -27,80 +28,73 @@ function fileTypeLabel(mimeType: string | null | undefined): string {
   return "File Type";
 }
 
+const resourceIcons = {
+  link: Link2,
+  download: Download,
+  email: Mail,
+  megaphone: Megaphone,
+  shield: Shield,
+  dollar: DollarSign,
+  cog: Settings,
+  users: Users,
+};
+
 function CarrierResourceItem({ resource }: { resource: IdeaxchangeCarrierResource }) {
-  const url = resource.fileUrl?.trim();
+  const url = resource.url?.trim() || resource.fileUrl?.trim();
+
   if (!url) return null;
-  const href = rewriteUploadsUrl(url);
+
+  const href =
+    resource.type === "file"
+      ? rewriteUploadsUrl(url)
+      : url;
+
+  const iconName = resource.icon ?? "link";
+
+  const Icon = resourceIcons[iconName as keyof typeof resourceIcons] ?? Link2;
+  
+  const isFile = resource.type === "file";
+
   return (
-    <li className="flex items-center gap-4 border-b border-[var(--color-border)] py-5 last:border-b-0">
+    <li className="flex items-center gap-4 border-b border-[var(--color-border)] p-5 last:border-b-0">
       <span
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-primary)] text-white"
+        className="flex h-15 w-15 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-dark)] text-white"
         aria-hidden
       >
-        <Link2 className="size-4" />
+        <Icon className="size-8" />
       </span>
       <div className="min-w-0 flex-1">
         <a
-          href={href}
-          download
-          className="block text-sm font-bold text-[var(--color-brand-dark)] hover:text-[var(--color-brand-primary)]"
-        >
+            href={href}
+            target={resource.type === "email" ? undefined : "_blank"}
+            download={isFile ? true : undefined}
+            className="block text-sm font-bold text-black hover:text-[var(--color-brand-primary)]"
+          >
           {resource.label}
         </a>
         <span className="text-xs text-[var(--color-muted)]">
-          {fileTypeLabel(resource.mimeType)}
+          {resource.type === "email"
+            ? "Email"
+            : resource.type === "link"
+              ? "Link"
+              : fileTypeLabel(resource.mimeType)}
         </span>
       </div>
     </li>
   );
 }
 
-function CarrierArticleItem({ article }: { article: IdeaxchangeListItem }) {
-  const img = ideaxchangeFeaturedImageSrc(article.featuredImage?.node?.sourceUrl);
-  return (
-    <li className="flex gap-4 border-b border-[var(--color-border)] py-5 last:border-b-0">
-      <Link
-        href={ideaxchangeArticleHref(article)}
-        variant="button"
-        className="relative h-16 w-24 shrink-0 overflow-hidden bg-[var(--color-border)]/40"
-      >
-        <Image
-          src={rewriteUploadsUrl(img)}
-          alt=""
-          fill
-          className="object-cover"
-          sizes="96px"
-          quality={INSIGHT_IMG_QUALITY}
-        />
-      </Link>
-      <div className="min-w-0 flex-1">
-        <Link
-          href={ideaxchangeArticleHref(article)}
-          variant="button"
-          className="text-left text-sm font-bold leading-snug text-[var(--color-brand-dark)] hover:text-[var(--color-brand-primary)]"
-        >
-          {article.title}
-        </Link>
-        {article.date ? (
-          <p className="mt-1 text-xs text-[var(--color-muted)]">{formatMonthYear(article.date)}</p>
-        ) : null}
-      </div>
-    </li>
+export function CarrierResourcesSidebar({ resources, adSlot }: Props) {
+  const visibleResources = resources.filter(
+    (r) => r.url?.trim() || r.fileUrl?.trim()
   );
-}
-
-export function CarrierResourcesSidebar({ resources, articles, adSlot }: Props) {
-  const visibleResources = resources.filter((r) => r.fileUrl?.trim());
 
   return (
     <aside className="space-y-10">
       <section aria-labelledby="carrier-resources-heading">
-        <h2
-          id="carrier-resources-heading"
-          className="mb-4 border-b-2 border-[var(--color-brand-primary)] pb-2 text-xs font-bold uppercase tracking-[0.12em] text-[var(--color-brand-primary)]"
-        >
-          Carrier resources
-        </h2>
+        <h3 className="mt-0! mb-4 text-xs font-bold uppercase tracking-[0.12em] text-[var(--color-brand-secondary)] border-b border-[var(--color-border)] pb-1 last:border-b-0">
+            Featured Resources
+          </h3>
         {visibleResources.length > 0 ? (
           <ul>
             {visibleResources.map((r) => (
@@ -111,18 +105,6 @@ export function CarrierResourcesSidebar({ resources, articles, adSlot }: Props) 
           <p className="text-sm text-[var(--color-muted)]">No resources available yet.</p>
         )}
       </section>
-
-      {articles.length > 0 ? (
-        <section aria-labelledby="carrier-articles-heading">
-          <h2
-            id="carrier-articles-heading"
-            className="mb-4 border-b-2 border-[var(--color-brand-primary)] pb-2 text-xs font-bold uppercase tracking-[0.12em] text-[var(--color-brand-primary)]"
-          >
-            Carrier spotlight articles
-          </h2>
-          <ul>{articles.slice(0, 3).map((a) => <CarrierArticleItem key={a.id} article={a} />)}</ul>
-        </section>
-      ) : null}
 
       <IdeaxchangeSidebarAdSlot slot={adSlot} />
     </aside>
