@@ -2,6 +2,9 @@
 
 export type IdeaxchangeCarrierResource = {
   label?: string | null;
+  icon?: string | null;
+  type?: "file" | "link" | "email" | null;
+  url?: string | null;
   fileUrl?: string | null;
   mimeType?: string | null;
 };
@@ -9,6 +12,51 @@ export type IdeaxchangeCarrierResource = {
 export type IdeaxchangeCarrierHighlight = {
   icon?: string | null;
   label?: string | null;
+};
+
+export type CarrierImage = {
+  sourceUrl?: string | null;
+  altText?: string | null;
+};
+
+export type CarrierRating = {
+  agency?: string | null;
+  rating?: string | null;
+  description?: string | null;
+  outlook?: string | null;
+  logo?: CarrierImage | null;
+};
+
+export type CarrierProductCard = {
+  title?: string | null;
+  url?: string | null;
+};
+
+export type CarrierProductSection = {
+  title?: string | null;
+  cards?: CarrierProductCard[] | null;
+};
+
+export type CarrierCoreProducts = {
+  states?: string | null;
+  sections?: CarrierProductSection[] | null;
+};
+
+export type CarrierContactRow = {
+  area?: string | null;
+  description?: string | null;
+  phone?: string | null;
+  email?: string | null;
+};
+
+export type CarrierContactSection = {
+  title?: string | null;
+  rows?: CarrierContactRow[] | null;
+};
+
+export type CarrierContactInformation = {
+  homeOfficeAddress?: string | null;
+  sections?: CarrierContactSection[] | null;
 };
 
 export type CarrierListItem = {
@@ -33,6 +81,15 @@ export type CarrierListItem = {
 
 export type CarrierDetail = CarrierListItem & {
   content?: string | null;
+
+  ideaxchangeCarrierFields?: CarrierListItem["ideaxchangeCarrierFields"] & {
+    planOptionsInfoUrl?: string | null;
+    coloredLogo?: CarrierImage | null;
+    carrierRatings?: CarrierRating[] | null;
+    coreProducts?: CarrierCoreProducts | null;
+    contactInformation?: CarrierContactInformation | null;
+  };
+
   seo?: {
     title?: string | null;
     metaDesc?: string | null;
@@ -103,12 +160,14 @@ export const GET_CARRIER_BY_SLUG = `
       title
       excerpt
       content
+
       featuredImage {
         node {
           sourceUrl
           altText
         }
       }
+
       ideaxchangeCarrierFields {
         isSpotlight
         isFeatured
@@ -116,16 +175,63 @@ export const GET_CARRIER_BY_SLUG = `
         brandColor
         websiteUrl
         visibility
+        planOptionsInfoUrl
+
+        coloredLogo {
+          sourceUrl
+          altText
+        }
+
         highlights {
           icon
           label
         }
+
         carrierResources {
           label
+          icon
+          type
+          url
           fileUrl
           mimeType
         }
+
+        carrierRatings {
+          agency
+          rating
+          description
+          outlook
+          logo {
+            sourceUrl
+            altText
+          }
+        }
+
+        coreProducts {
+          states
+          sections {
+            title
+            cards {
+              title
+              url
+            }
+          }
+        }
+
+        contactInformation {
+          homeOfficeAddress
+          sections {
+            title
+            rows {
+              area
+              description
+              phone
+              email
+            }
+          }
+        }
       }
+
       seo {
         title
         metaDesc

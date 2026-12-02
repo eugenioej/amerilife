@@ -11,13 +11,20 @@ if (!defined('ABSPATH')) {
  * @return array<string, string>
  */
 function amerilife_ideaxchange_highlight_icon_options() {
-  return [
-    'megaphone' => 'Megaphone — brand / marketing',
-    'shield' => 'Shield — stability / trust',
-    'dollar' => 'Dollar — competitive rates',
-    'cog' => 'Cog — technology',
-    'users' => 'Users — broker-focused',
-  ];
+
+    return [
+        'megaphone' => 'Megaphone — brand / marketing',
+        'shield'    => 'Shield — stability / trust',
+        'dollar'    => 'Dollar — competitive rates',
+        'cog'       => 'Cog — technology',
+        'users'     => 'Users — broker-focused',
+
+        // Featured Resources icons
+        'link'      => 'Link — external website',
+        'download'  => 'Download — downloadable file',
+        'email'     => 'Email — email contact',
+    ];
+
 }
 
 /**
