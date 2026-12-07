@@ -426,6 +426,18 @@ const usesRecaptcha =
         return;
       }
       const conf = result.confirmation;
+
+      if (
+        form.databaseId === 26 &&
+        conf?.url?.trim().replace(/\/+$/, "") ===
+          "https://amerilife.com/connect"
+      ) {
+        setClientError(
+          "It doesn’t appear that we work with any plans within your area. Be sure to reach out to 1-800-MEDICARE to explore all of your options."
+        );
+        return;
+      }
+
       if (conf?.url?.trim()) {
         window.location.assign(conf.url.trim());
         return;
@@ -583,8 +595,24 @@ const usesRecaptcha =
         </form>
 
         {clientError ? (
-          <p className="px-2 text-sm text-red-600" role="alert">
-            {clientError}
+          <p
+            className="rounded-lg border-t-4 border-[#3FA99D] bg-white/95 px-5 py-4 text-center text-base font-medium leading-relaxed text-[#2b3e50] shadow-lg"
+            role="status"
+          >
+            {clientError.includes("1-800-MEDICARE") ? (
+              <>
+                {clientError.split("1-800-MEDICARE")[0]}
+                <a
+                  href="tel:18006334227"
+                  className="font-semibold text-[#278F83] underline underline-offset-2 hover:text-[#1D6F66]"
+                >
+                  1-800-MEDICARE
+                </a>
+                {clientError.split("1-800-MEDICARE")[1]}
+              </>
+            ) : (
+              clientError
+            )}
           </p>
         ) : null}
       </div>
