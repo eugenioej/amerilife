@@ -84,6 +84,7 @@ export type CarrierDetail = CarrierListItem & {
 
   ideaxchangeCarrierFields?: CarrierListItem["ideaxchangeCarrierFields"] & {
     planOptionsInfoUrl?: string | null;
+    applicationMethodsUrl?: string | null;
     coloredLogo?: CarrierImage | null;
     carrierRatings?: CarrierRating[] | null;
     coreProducts?: CarrierCoreProducts | null;
@@ -176,6 +177,7 @@ export const GET_CARRIER_BY_SLUG = `
         websiteUrl
         visibility
         planOptionsInfoUrl
+        applicationMethodsUrl
 
         coloredLogo {
           sourceUrl

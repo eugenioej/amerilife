@@ -1099,6 +1099,7 @@ add_action('init', function () {
     'website_url' => 'string',
     'carrier_email' => 'string',
     'plan_options_info_url' => 'string',
+    'application_methods_url' => 'string',
     'highlights_json' => 'string',
    ] as $key => $type
   ) {
@@ -1216,6 +1217,11 @@ add_action('add_meta_boxes', function () {
           'plan_options_info_url',
           true
       );
+      $application_methods_url = get_post_meta(
+          $post->ID,
+          'application_methods_url',
+          true
+      );
       $hero = (bool) filter_var(get_post_meta($post->ID, 'is_hero', true), FILTER_VALIDATE_BOOLEAN);
       $feat = (bool) filter_var(get_post_meta($post->ID, 'is_featured', true), FILTER_VALIDATE_BOOLEAN);
 
@@ -1267,6 +1273,13 @@ add_action('add_meta_boxes', function () {
           '" placeholder="https://" />';
 
       echo '<p class="description">Link to additional information about this carrier\'s plan options.</p>';
+      echo '<p style="margin-top:16px"><label for="application_methods_url"><strong>Application Methods</strong></label></p>';
+
+      echo '<input type="url" class="large-text" id="application_methods_url" name="application_methods_url" value="' .
+          esc_attr((string) $application_methods_url) .
+          '" placeholder="https://" />';
+      
+      echo '<p class="description">Link to information about this carrier\'s application submission methods.</p>';
 
       echo '<p style="margin-top:16px"><label><input type="checkbox" name="is_hero" value="1"' . checked($hero, true, false) . ' /> Hero tile (large, top row)</label></p>';
       echo '<p><label><input type="checkbox" name="is_featured" value="1"' . checked($feat, true, false) . ' /> Featured in additional grid</label></p>';
@@ -1394,6 +1407,18 @@ add_action('save_post_ideaxchange_carrier', function ($post_id) {
       $post_id,
       'plan_options_info_url',
       $plan_options_info_url
+  );
+
+  // Save Application Methods Link
+  
+  $application_methods_url = isset($_POST['application_methods_url'])
+      ? esc_url_raw(wp_unslash($_POST['application_methods_url']))
+      : '';
+  
+  update_post_meta(
+      $post_id,
+      'application_methods_url',
+      $application_methods_url
   );
 
   update_post_meta($post_id, 'is_hero', !empty($_POST['is_hero']) ? '1' : '0');
@@ -1572,6 +1597,7 @@ add_action('graphql_register_types', function () {
         'brandColor' => ['type' => 'String'],
         'websiteUrl' => ['type' => 'String'],
         'planOptionsInfoUrl' => ['type' => 'String'],
+        'applicationMethodsUrl' => ['type' => 'String'],
         'coloredLogo' => [
           'type' => 'IdeaxchangeCarrierColoredLogo',
         ],
@@ -1609,6 +1635,7 @@ add_action('graphql_register_types', function () {
             'brandColor' => null,
             'websiteUrl' => null,
             'planOptionsInfoUrl' => null,
+            'applicationMethodsUrl' => null,
             'highlights' => [],
             'carrierResources' => [],
             'carrierRatings' => [],
@@ -1632,6 +1659,11 @@ add_action('graphql_register_types', function () {
         $plan_options_info_url = get_post_meta(
             $id,
             'plan_options_info_url',
+            true
+        );
+        $application_methods_url = get_post_meta(
+            $id,
+            'application_methods_url',
             true
         );
         $colored_logo_id = (int) get_post_meta(
@@ -1764,6 +1796,9 @@ add_action('graphql_register_types', function () {
         'websiteUrl' => $website !== '' ? (string) $website : null,
         'planOptionsInfoUrl' => $plan_options_info_url !== ''
           ? (string) $plan_options_info_url
+          : null,
+        'applicationMethodsUrl' => $application_methods_url !== ''
+          ? (string) $application_methods_url
           : null,
         'highlights' => $highlights,
         'carrierResources' => $resources,
@@ -2014,6 +2049,7 @@ add_action('admin_enqueue_scripts', function ($hook) {
 
     wp_enqueue_media();
     wp_enqueue_script('jquery');
+    wp_enqueue_script('jquery-ui-sortable');
 
     $icons = amerilife_ideaxchange_highlight_icon_options();
 
@@ -2034,6 +2070,58 @@ add_action('admin_enqueue_scripts', function ($hook) {
     }
 
     var icons = window.carrierResourceIcons || {};
+
+    // Enable drag-and-drop sorting for Featured Resources.
+    var $resourceRows = $container.find('.carrier-resource-rows');
+
+    $resourceRows.sortable({
+      items: '> .carrier-resource-row',
+      handle: '> summary',
+      placeholder: 'carrier-sort-placeholder',
+      forcePlaceholderSize: true,
+      tolerance: 'pointer',
+
+      update: function(event, ui) {
+        ui.item.data('justDragged', true);
+      },
+
+      start: function(event, ui) {
+        ui.item.data('wasOpen', ui.item.prop('open'));
+        ui.item.prop('open', false);
+      },
+
+      stop: function(event, ui) {
+        ui.item.prop('open', ui.item.data('wasOpen'));
+      }
+    });
+
+    // Prevent accidental dropdown toggling after dragging.
+    $resourceRows.on('click', '> .carrier-resource-row > summary', function(e) {
+      if ($(this).closest('.carrier-resource-row').data('justDragged')) {
+        e.preventDefault();
+        $(this).closest('.carrier-resource-row').removeData('justDragged');
+      }
+    });
+
+    $('<style>')
+    .text(`
+      .carrier-resource-rows > .carrier-resource-row > summary {
+        cursor: grab !important;
+      }
+
+      .carrier-resource-rows > .carrier-resource-row > summary:active {
+        cursor: grabbing !important;
+      }
+
+      .carrier-sort-placeholder {
+        border: 2px dashed #2271b1;
+        background: #f0f6fc;
+        border-radius: 6px;
+        margin-bottom: 12px;
+        visibility: visible !important;
+      }
+    `)
+    .appendTo('head');
 
     /**
      * Create a new resource row.
@@ -2393,6 +2481,7 @@ add_action('admin_enqueue_scripts', function ($hook) {
 
     wp_enqueue_media();
     wp_enqueue_script('jquery');
+    wp_enqueue_script('jquery-ui-sortable');
 
     wp_add_inline_script('jquery', <<<'JS'
 
@@ -2403,6 +2492,61 @@ add_action('admin_enqueue_scripts', function ($hook) {
     if (!$container.length) {
         return;
     }
+
+    // Enable drag-and-drop sorting for Carrier Ratings.
+var $ratingRows = $container.find('.carrier-rating-rows');
+
+    $ratingRows.sortable({
+      items: '> .carrier-rating-row',
+      handle: '> summary',
+      placeholder: 'carrier-sort-placeholder',
+      forcePlaceholderSize: true,
+      tolerance: 'pointer',
+
+      start: function(event, ui) {
+        ui.item.data('wasOpen', ui.item.prop('open'));
+        ui.item.prop('open', false);
+      },
+
+      update: function(event, ui) {
+        ui.item.data('justDragged', true);
+      },
+
+      stop: function(event, ui) {
+          ui.item.prop('open', ui.item.data('wasOpen'));
+        }
+    });
+    
+    // Prevent accidental dropdown toggling after dragging.
+    $ratingRows.on('click', '> .carrier-rating-row > summary', function(e) {
+        var $row = $(this).closest('.carrier-rating-row');
+
+        if ($row.data('justDragged')) {
+          e.preventDefault();
+          $row.removeData('justDragged');
+        }
+    });
+
+    $('<style>')
+    .text(`
+      .carrier-rating-rows > .carrier-rating-row > summary {
+        cursor: grab !important;
+      }
+
+      .carrier-rating-rows > .carrier-rating-row > summary:active {
+        cursor: grabbing !important;
+      }
+
+      .carrier-rating-rows .carrier-sort-placeholder {
+        border: 2px dashed #2271b1;
+        background: #f0f6fc;
+        border-radius: 6px;
+        margin-bottom: 12px;
+        visibility: visible !important;
+      }
+    `)
+    .appendTo('head');
+
 
     /**
      * Create a new rating row.
@@ -2654,6 +2798,7 @@ add_action('admin_enqueue_scripts', function ($hook) {
     }
 
     wp_enqueue_script('jquery');
+    wp_enqueue_script('jquery-ui-sortable');
 
     wp_add_inline_script('jquery', <<<'JS'
 jQuery(function($) {
@@ -2663,6 +2808,133 @@ jQuery(function($) {
     if (!$container.length) {
         return;
     }
+
+    // Enable drag-and-drop for Core Product sections.
+    var $productSections = $container.find('.carrier-product-sections');
+
+    $productSections.sortable({
+      items: '> .carrier-product-section',
+      handle: '> summary',
+      placeholder: 'carrier-sort-placeholder',
+      forcePlaceholderSize: true,
+      tolerance: 'pointer',
+
+      start: function(event, ui) {
+        ui.item.data('wasOpen', ui.item.prop('open'));
+        ui.item.prop('open', false);
+      },
+
+      update: function(event, ui) {
+        ui.item.data('justDragged', true);
+      },
+
+      stop: function(event, ui) {
+        ui.item.prop('open', ui.item.data('wasOpen'));
+      }
+    });
+
+    // Enable drag-and-drop for cards within each Core Product section.
+    function initializeCardSorting() {
+      $container.find('.carrier-product-cards').each(function() {
+        var $cards = $(this);
+
+        if ($cards.hasClass('ui-sortable')) {
+          return;
+        }
+
+        $cards.sortable({
+          items: '> .carrier-product-card',
+          handle: '> summary',
+          placeholder: 'carrier-sort-placeholder',
+          forcePlaceholderSize: true,
+          tolerance: 'pointer',
+
+          start: function(event, ui) {
+            ui.item.data('wasOpen', ui.item.prop('open'));
+            ui.item.prop('open', false);
+          },
+
+          update: function(event, ui) {
+            ui.item.data('justDragged', true);
+          },
+
+          stop: function(event, ui) {
+            ui.item.prop('open', ui.item.data('wasOpen'));
+          }
+        });
+      });
+    }
+
+    initializeCardSorting();
+
+    // Prevent accidental dropdown toggling after dragging cards.
+    $container.on(
+      'click',
+      '.carrier-product-card > summary',
+      function(e) {
+        var $card = $(this).closest('.carrier-product-card');
+
+        if ($card.data('justDragged')) {
+          e.preventDefault();
+          $card.removeData('justDragged');
+        }
+      }
+    );
+
+    // Styling for draggable Core Product cards.
+    $('<style>')
+      .text(`
+        .carrier-product-cards > .carrier-product-card > summary {
+          cursor: grab !important;
+        }
+
+        .carrier-product-cards > .carrier-product-card > summary:active {
+          cursor: grabbing !important;
+        }
+
+        .carrier-product-cards > .carrier-sort-placeholder {
+          border: 2px dashed #2271b1;
+          background: #f0f6fc;
+          border-radius: 6px;
+          margin-bottom: 10px;
+          visibility: visible !important;
+        }
+      `)
+      .appendTo('head');
+
+    // Prevent accidental dropdown toggling after dragging.
+    $productSections.on(
+      'click',
+      '> .carrier-product-section > summary',
+      function(e) {
+        var $section = $(this).closest('.carrier-product-section');
+
+        if ($section.data('justDragged')) {
+          e.preventDefault();
+          $section.removeData('justDragged');
+        }
+      }
+    );
+
+    $('<style>')
+    .text(`
+      .carrier-product-sections > .carrier-product-section > summary {
+        cursor: grab !important;
+      }
+
+      .carrier-product-sections > .carrier-product-section > summary:active {
+        cursor: grabbing !important;
+      }
+
+      .carrier-product-sections > .carrier-sort-placeholder {
+        border: 2px dashed #2271b1;
+        background: #f0f6fc;
+        border-radius: 6px;
+        margin-bottom: 15px;
+        visibility: visible !important;
+      }
+    `)
+    .appendTo('head');
 
     // Use unique indices so removing a section or card
     // never creates duplicate input names.
@@ -2830,12 +3102,12 @@ jQuery(function($) {
      * Add a new section.
      */
     $container.on('click', '.carrier-product-section-add', function(e) {
+      e.preventDefault();
 
-        e.preventDefault();
+      $container.find('.carrier-product-sections')
+        .append(createSection());
 
-        $container.find('.carrier-product-sections')
-            .append(createSection());
-
+      initializeCardSorting();
     });
 
     /**
@@ -2937,6 +3209,7 @@ add_action('admin_enqueue_scripts', function ($hook) {
     }
 
     wp_enqueue_script('jquery');
+    wp_enqueue_script('jquery-ui-sortable');
 
     wp_add_inline_script('jquery', <<<'JS'
 jQuery(function($) {
@@ -2946,6 +3219,133 @@ jQuery(function($) {
     if (!$container.length) {
         return;
     }
+
+    // Enable drag-and-drop for Contact Information sections.
+    var $contactSections = $container.find('.carrier-contact-sections');
+
+    $contactSections.sortable({
+      items: '> .carrier-contact-section',
+      handle: '> summary',
+      placeholder: 'carrier-sort-placeholder',
+      forcePlaceholderSize: true,
+      tolerance: 'pointer',
+
+      start: function(event, ui) {
+        ui.item.data('wasOpen', ui.item.prop('open'));
+        ui.item.prop('open', false);
+      },
+
+      update: function(event, ui) {
+        ui.item.data('justDragged', true);
+      },
+
+      stop: function(event, ui) {
+        ui.item.prop('open', ui.item.data('wasOpen'));
+      }
+    });
+
+    // Enable drag-and-drop for rows within each Contact section.
+    function initializeContactRowSorting() {
+      $container.find('.carrier-contact-rows').each(function() {
+        var $rows = $(this);
+
+        if ($rows.hasClass('ui-sortable')) {
+          return;
+        }
+
+        $rows.sortable({
+          items: '> .carrier-contact-row',
+          handle: '> summary',
+          placeholder: 'carrier-sort-placeholder',
+          forcePlaceholderSize: true,
+          tolerance: 'pointer',
+
+          start: function(event, ui) {
+            ui.item.data('wasOpen', ui.item.prop('open'));
+            ui.item.prop('open', false);
+          },
+
+          update: function(event, ui) {
+            ui.item.data('justDragged', true);
+          },
+
+          stop: function(event, ui) {
+            ui.item.prop('open', ui.item.data('wasOpen'));
+          }
+        });
+      });
+    }
+
+    initializeContactRowSorting();
+
+    // Prevent accidental dropdown toggling after dragging rows.
+    $container.on(
+      'click',
+      '.carrier-contact-row > summary',
+      function(e) {
+        var $row = $(this).closest('.carrier-contact-row');
+
+        if ($row.data('justDragged')) {
+          e.preventDefault();
+          $row.removeData('justDragged');
+        }
+      }
+    );
+
+    // Styling for draggable Contact Information rows.
+    $('<style>')
+        .text(`
+          .carrier-contact-rows > .carrier-contact-row > summary {
+            cursor: grab !important;
+          }
+
+          .carrier-contact-rows > .carrier-contact-row > summary:active {
+            cursor: grabbing !important;
+          }
+
+          .carrier-contact-rows > .carrier-sort-placeholder {
+            border: 2px dashed #2271b1;
+            background: #f0f6fc;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            visibility: visible !important;
+          }
+        `)
+        .appendTo('head');
+
+    // Prevent accidental dropdown toggling after dragging.
+    $contactSections.on(
+      'click',
+      '> .carrier-contact-section > summary',
+      function(e) {
+        var $section = $(this).closest('.carrier-contact-section');
+
+        if ($section.data('justDragged')) {
+          e.preventDefault();
+          $section.removeData('justDragged');
+        }
+      }
+    );
+
+    $('<style>')
+    .text(`
+      .carrier-contact-sections > .carrier-contact-section > summary {
+        cursor: grab !important;
+      }
+
+      .carrier-contact-sections > .carrier-contact-section > summary:active {
+        cursor: grabbing !important;
+      }
+
+      .carrier-contact-sections > .carrier-sort-placeholder {
+        border: 2px dashed #2271b1;
+        background: #f0f6fc;
+        border-radius: 6px;
+        margin-bottom: 15px;
+        visibility: visible !important;
+      }
+    `)
+    .appendTo('head');
 
     // Unique indexes prevent collisions when sections or rows are removed.
     var nextSectionIndex = Date.now();
@@ -3145,12 +3545,12 @@ jQuery(function($) {
      * Add a new contact section.
      */
     $container.on('click', '.carrier-contact-section-add', function(e) {
+      e.preventDefault();
 
-        e.preventDefault();
+      $container.find('.carrier-contact-sections')
+        .append(createContactSection());
 
-        $container.find('.carrier-contact-sections')
-            .append(createContactSection());
-
+      initializeContactRowSorting();
     });
 
     /**
