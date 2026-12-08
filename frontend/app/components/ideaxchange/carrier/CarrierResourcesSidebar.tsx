@@ -1,3 +1,4 @@
+import Image from "next/image";
 import {
   Link2,
   Download,
@@ -56,19 +57,26 @@ function CarrierResourceItem({ resource }: { resource: IdeaxchangeCarrierResourc
   const isFile = resource.type === "file";
 
   return (
-    <li className="flex items-center gap-4 border-b border-[var(--color-border)] p-5 last:border-b-0">
-      <span
-        className="flex h-15 w-15 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-dark)] text-white"
-        aria-hidden
-      >
-        <Icon className="size-8" />
-      </span>
+    <li className="flex items-center gap-4 border-b border-[var(--color-border)] px-5 py-4 last:border-b-0">
+        <a
+          href={href}
+          download
+          target="_blank"
+          className=""
+        >
+        <span
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-dark)] hover:bg-[var(--color-brand-primary)] text-white"
+          aria-hidden
+        >
+          <Icon className="size-4" />
+        </span>
+      </a>
       <div className="min-w-0 flex-1">
         <a
             href={href}
             target={resource.type === "email" ? undefined : "_blank"}
             download={isFile ? true : undefined}
-            className="block text-sm font-bold text-black hover:text-[var(--color-brand-primary)]"
+            className="block text-sm font-bold text-[var(--color-fg)] hover:text-[var(--color-brand-primary)]"
           >
           {resource.label}
         </a>
@@ -88,15 +96,36 @@ export function CarrierResourcesSidebar({ resources, adSlot }: Props) {
   const visibleResources = resources.filter(
     (r) => r.url?.trim() || r.fileUrl?.trim()
   );
+  const runCampaignIcon = rewriteUploadsUrl(
+  "https://headlessameril.wpenginepowered.com/wp-content/uploads/2026/12/Layer_1.png");
 
   return (
     <aside className="space-y-10">
-      <section aria-labelledby="carrier-resources-heading">
-        <h3 className="mt-0! mb-4 text-xs font-bold uppercase tracking-[0.12em] text-[var(--color-brand-secondary)] border-b border-[var(--color-border)] pb-1 last:border-b-0">
+      <section
+        aria-labelledby="carrier-resources-heading"
+        className="overflow-hidden rounded-lg border border-[var(--color-border)] shadow-[0_4px_20px_rgba(36,66,96,0.06)]"
+      >
+        <div className="flex flex-col items-center bg-[var(--color-brand-primary)] px-6 py-8 text-center">
+
+          <div className="p-5 flex items-center justify-center rounded-full bg-[var(--color-brand-dark)]">
+            <Image 
+              alt="Run This Campaign" 
+              src={runCampaignIcon}
+              height="55"
+              width="55"
+              />
+          </div>
+
+          <h2
+            id="carrier-resources-heading"
+            className="text-[15px] font-bold uppercase tracking-[0.12em] text-white! mt-4! mb-0!"
+          >
             Featured Resources
-          </h3>
+          </h2>
+
+        </div>
         {visibleResources.length > 0 ? (
-          <ul>
+          <ul className="bg-[#f4f8f7]">
             {visibleResources.map((r) => (
               <CarrierResourceItem key={r.label ?? r.fileUrl} resource={r} />
             ))}
