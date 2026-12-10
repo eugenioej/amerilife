@@ -10,7 +10,7 @@ function isAepSeason(): boolean {
   const now = new Date();
 
   const start = new Date("2026-10-15T00:00:00");
-  const end = new Date("2026-12-08T08:00:00");
+  const end = new Date("2026-12-31T23:59:00");
 
   return now >= start && now < end;
 }

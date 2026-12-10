@@ -9,6 +9,15 @@ function scrollToTable(slug: string) {
   });
 }
 
+function isAepSeason(): boolean {
+  const now = new Date();
+
+  const start = new Date("2026-10-15T00:00:00");
+  const end = new Date("2026-12-31T23:59:00");
+
+  return now >= start && now < end;
+}
+
 export function LeaderboardQuickNav() {
   return (
     <nav
@@ -21,13 +30,32 @@ export function LeaderboardQuickNav() {
         </p>
         <div className="mt-6 flex flex-col gap-8 md:gap-10">
           {LEADERBOARD_TABLE_CONFIG
-            .filter((section) => section.slug).map((section) => (
+            .filter((section) => {
+                if (!section.slug) return false;
+                          
+                return section.tables.some((table) => {
+                  if (table.schema === "aep") {
+                    return isAepSeason();
+                  }
+                
+                  return true;
+                });
+              })
+              .map((section) => (
             <div key={section.slug} className="text-center">
               <h2 className="text-sm font-bold uppercase tracking-[0.12em] text-[var(--color-brand-primary)]">
                 {section.title}
               </h2>
               <ul className="mt-4 flex flex-wrap justify-center gap-2 sm:gap-3">
-                {section.tables.map((table) => (
+                {section.tables
+                  .filter((table) => {
+                    if (table.schema === "aep") {
+                      return isAepSeason();
+                    }
+                  
+                    return true;
+                  })
+                  .map((table) => (
                   <li key={table.slug}>
                     <button
                       type="button"
